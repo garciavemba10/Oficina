@@ -111,6 +111,7 @@ $("#quote-form").addEventListener("submit", (e) => {
     enviarWhatsApp(`Olá! Gostaria de solicitar uma avaliação.\n\n${linhas.join("\n")}`);
 });
 
+
 $("#year").textContent = new Date().getFullYear();
 // Janela flutuante do pedido de avaliação
 const modal = $("#avaliacao");
