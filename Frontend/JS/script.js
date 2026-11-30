@@ -1,7 +1,7 @@
 // CONTACTOS: preencher no fim. Deixar "" enquanto não estiver definido.
 const CONFIG = {
-    whatsapp: " +244 935 982 776", // fica para o fim
-    telefone: "+244 935 982 776",
+    whatsapp: "244922510009", // só dígitos: indicativo + número
+    telefone: "+244922510009",
     mapa: "https://www.google.com/maps/search/?api=1&query=Gamek+Morro+Bento+Luanda",
 };
 
@@ -22,11 +22,12 @@ function abrir(url) {
 }
 
 function enviarWhatsApp(mensagem) {
-    if (!CONFIG.whatsapp) {
+    const numero = CONFIG.whatsapp.replace(/\D/g, ""); // fica só com os dígitos
+    if (!numero) {
         aviso("O WhatsApp da oficina será activado em breve.");
         return;
     }
-    abrir(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagem)}`);
+    abrir(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`);
 }
 
 // Menu no telemóvel
@@ -59,7 +60,7 @@ $("[data-map]").addEventListener("click", (e) => {
     else aviso("A localização da oficina será disponibilizada em breve.");
 });
 
-if (CONFIG.whatsapp) $("#c-whatsapp").textContent = `+${CONFIG.whatsapp}`;
+if (CONFIG.whatsapp) $("#c-whatsapp").textContent = "+244 922 510 009";
 
 // Check-up
 const caixas = [...document.querySelectorAll('input[name="check"]')];
