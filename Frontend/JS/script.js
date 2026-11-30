@@ -96,19 +96,54 @@ foto.addEventListener("change", () => {
 });
 
 // Pedido de avaliação
-$("#quote-form").addEventListener("submit", (e) => {
+$("#quote-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const dados = new FormData(e.target);
+    const form = e.target;
+    const dados = new FormData(form);
+    const botaoSubmit = form.querySelector('button[type="submit"]');
+    const textoOriginal = botaoSubmit.textContent;
+
+    // 1. Prepara a mensagem do WhatsApp
     const campos = {
         nome: "Nome", telefone: "Telefone", marca: "Marca", modelo: "Modelo",
         ano: "Ano", km: "Quilometragem", servico: "Serviço", descricao: "Problema",
     };
     const linhas = Object.entries(campos)
-        .map(([chave, rotulo]) => [rotulo, dados.get(chave).trim()])
+        .map(([chave, rotulo]) => [rotulo, (dados.get(chave) || "").trim()])
         .filter(([, valor]) => valor)
         .map(([rotulo, valor]) => `${rotulo}: ${valor}`);
     if (foto.files.length) linhas.push("(Vou anexar a fotografia da avaria nesta conversa.)");
-    enviarWhatsApp(`Olá! Gostaria de solicitar uma avaliação.\n\n${linhas.join("\n")}`);
+
+    // 2. Envia os dados e a foto para o backend PHP
+    botaoSubmit.disabled = true;
+    botaoSubmit.textContent = "A registar pedido...";
+
+    try {
+        const resposta = await fetch("backend/salvar.php", {
+            method: "POST",
+            body: dados
+        });
+        const resultado = await resposta.json();
+
+        if (!resposta.ok || resultado.status !== "sucesso") {
+            aviso(resultado.mensagem || "Erro ao registar o pedido.");
+            return;
+        }
+
+        aviso("Pedido registado com sucesso!");
+        
+        // 3. Abre o WhatsApp (se já estiver configurado) e limpa o formulário
+        enviarWhatsApp(`Olá! Gostaria de solicitar uma avaliação.\n\n${linhas.join("\n")}`);
+        form.reset();
+        preview.hidden = true;
+        fecharModal();
+
+    } catch (erro) {
+        aviso("Falha de ligação ao servidor. Verifique se o XAMPP está activo.");
+    } finally {
+        botaoSubmit.disabled = false;
+        botaoSubmit.textContent = textoOriginal;
+    }
 });
 
 
