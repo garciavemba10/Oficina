@@ -1,6 +1,6 @@
 // CONTACTOS: preencher no fim. Deixar "" enquanto não estiver definido.
 const CONFIG = {
-    whatsapp: "", // fica para o fim
+    whatsapp: " +244 935 982 776", // fica para o fim
     telefone: "+244 935 982 776",
     mapa: "https://www.google.com/maps/search/?api=1&query=Gamek+Morro+Bento+Luanda",
 };
