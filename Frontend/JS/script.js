@@ -119,7 +119,8 @@ $("#quote-form").addEventListener("submit", async (e) => {
     botaoSubmit.textContent = "A registar pedido...";
 
     try {
-        const resposta = await fetch("backend/salvar.php", {
+        const resposta = await fetch("../backend/salvar.php", {
+
             method: "POST",
             body: dados
         });
