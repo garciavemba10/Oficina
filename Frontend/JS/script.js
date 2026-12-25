@@ -1,6 +1,6 @@
 // CONTACTOS: preencher no fim. Deixar "" enquanto não estiver definido.
 const CONFIG = {
-    whatsapp: "244922510099", // fica para o fim
+    whatsapp: "244949614209", // fica para o fim
     telefone: "+244922510099",
     mapa: "https://www.google.com/maps/search/?api=1&query=Gamek+Morro+Bento+Luanda",
 };
@@ -21,12 +21,21 @@ function abrir(url) {
     window.open(url, "_blank", "noopener");
 }
 
-function enviarWhatsApp(mensagem) {
+function prepararWhatsApp() {
+    const janela = window.open("about:blank", "_blank");
+    if (janela) janela.opener = null;
+    return janela;
+}
+
+function enviarWhatsApp(mensagem, janela = null) {
     if (!CONFIG.whatsapp) {
+        if (janela && !janela.closed) janela.close();
         aviso("O WhatsApp da oficina será activado em breve.");
         return;
     }
-    abrir(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagem)}`);
+    const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(mensagem)}`;
+    if (janela && !janela.closed) janela.location.href = url;
+    else abrir(url);
 }
 
 // Menu no telemóvel
@@ -96,12 +105,10 @@ foto.addEventListener("change", () => {
 });
 
 // Pedido de avaliação
-$("#quote-form").addEventListener("submit", async (e) => {
+$("#quote-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const form = e.target;
     const dados = new FormData(form);
-    const botaoSubmit = form.querySelector('button[type="submit"]');
-    const textoOriginal = botaoSubmit.textContent;
 
     // 1. Prepara a mensagem do WhatsApp
     const campos = {
@@ -114,37 +121,13 @@ $("#quote-form").addEventListener("submit", async (e) => {
         .map(([rotulo, valor]) => `${rotulo}: ${valor}`);
     if (foto.files.length) linhas.push("(Vou anexar a fotografia da avaria nesta conversa.)");
 
-    // 2. Envia os dados e a foto para o backend PHP
-    botaoSubmit.disabled = true;
-    botaoSubmit.textContent = "A registar pedido...";
-
-    try {
-        const resposta = await fetch("../backend/salvar.php", {
-
-            method: "POST",
-            body: dados
-        });
-        const resultado = await resposta.json();
-
-        if (!resposta.ok || resultado.status !== "sucesso") {
-            aviso(resultado.mensagem || "Erro ao registar o pedido.");
-            return;
-        }
-
-        aviso("Pedido registado com sucesso!");
-        
-        // 3. Abre o WhatsApp (se já estiver configurado) e limpa o formulário
-        enviarWhatsApp(`Olá! Gostaria de solicitar uma avaliação.\n\n${linhas.join("\n")}`);
-        form.reset();
-        preview.hidden = true;
-        fecharModal();
-
-    } catch (erro) {
-        aviso("Falha de ligação ao servidor. Verifique se o XAMPP está activo.");
-    } finally {
-        botaoSubmit.disabled = false;
-        botaoSubmit.textContent = textoOriginal;
-    }
+    // Abrir a aba durante o clique evita que o navegador bloqueie o WhatsApp.
+    const janelaWhatsApp = prepararWhatsApp();
+    enviarWhatsApp(`Olá! Gostaria de solicitar uma avaliação.\n\n${linhas.join("\n")}`, janelaWhatsApp);
+    aviso("Mensagem pronta. Confirme o envio no WhatsApp.");
+    form.reset();
+    preview.hidden = true;
+    fecharModal();
 });
 
 

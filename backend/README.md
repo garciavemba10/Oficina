@@ -1,17 +1,5 @@
-Este README foi criado por Daniel Kapemba para explicar a estrutura do backend de forma simples para a facilitação de futuras atualizações.
+# Backend
 
-# conexao.php
-```text
-É a ligação ao MySQL
-```
+O formulário do site não utiliza PHP nem base de dados. Os dados são formatados no navegador e abrem uma conversa com mensagem pré-preenchida no WhatsApp; a pessoa confirma o envio na aplicação.
 
-# salvar.php
-```text
-Este arquivo recebe o formulário, guarda a foto e insere no BD
-```
-
-# uploads.php
-
-```text
-A past aonde ficarão as fotos das avarias
-```
+A fotografia selecionada no formulário não é anexada automaticamente à mensagem. O cliente pode adicioná-la manualmente no WhatsApp.
